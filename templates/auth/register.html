@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Create Account &mdash; HeartGuard AI{% endblock %}
+
+{% block body_class %}auth-body{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+
+  <!-- ── Left: heart illustration, logo only ────────────────── -->
+  <div class="auth-visual auth-visual--minimal"
+       style="background-image:url('{{ url_for('static', filename='img/heart_bg.png') }}');">
+
+    <div class="auth-visual-brand">
+      <div class="auth-visual-mark">&#9829;</div>
+      <div>
+        <div class="auth-visual-name">HeartGuard AI</div>
+        <div class="auth-visual-sub">Risk Intelligence</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Right: the form ────────────────────────────────────── -->
+  <div class="auth-form-side">
+    <h1 class="auth-heading">Create Account</h1>
+    <p class="auth-lead">
+      Register as a patient to check your cardiovascular risk.
+    </p>
+
+    <form method="post" action="{{ url_for('auth.register') }}" id="registerForm" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      {# ── Role toggle ──────────────────────────────────────────
+         Real radio inputs styled as pills, so the choice still works
+         if JavaScript is unavailable. The server re-checks the value. #}
+      <div class="role-toggle" role="radiogroup" aria-label="Register as">
+        <input type="radio" id="role_patient" name="role" value="Patient"
+               {% if form.role != 'Doctor' %}checked{% endif %}>
+        <label for="role_patient">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>Patient</span>
+        </label>
+
+        <input type="radio" id="role_doctor" name="role" value="Doctor"
+               {% if form.role == 'Doctor' %}checked{% endif %}>
+        <label for="role_doctor">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3v5a4 4 0 0 0 8 0V3"/>
+            <path d="M12 12v3a5 5 0 0 0 5 5"/>
+            <circle cx="19" cy="18" r="2"/>
+          </svg>
+          <span>Doctor</span>
+        </label>
+      </div>
+
+      <p class="role-hint" id="roleHint">
+        Check your own heart health and track your results over time
+      </p>
+
+      <div class="auth-field">
+        <label for="username">Username <span class="req">*</span></label>
+        <input type="text" id="username" name="username"
+               value="{{ form.username or '' }}"
+               placeholder="Choose a username" required autofocus minlength="3">
+        <div class="field-error" data-error-for="username"></div>
+        <div class="hint">3&ndash;20 characters. Letters, numbers and underscores.</div>
+      </div>
+
+      <div class="auth-field">
+        <label for="fullname">Full Name <span class="req">*</span></label>
+        <input type="text" id="fullname" name="fullname"
+               value="{{ form.fullname or '' }}"
+               placeholder="e.g. Ahmed Khan" required>
+        <div class="field-error" data-error-for="fullname"></div>
+      </div>
+
+      <div class="auth-field">
+        <label for="email">Email <span class="req">*</span></label>
+        <input type="email" id="email" name="email"
+               value="{{ form.email or '' }}"
+               placeholder="your@email.com" required>
+        <div class="field-error" data-error-for="email"></div>
+      </div>
+
+      <div class="auth-field">
+        <label for="password">Password <span class="req">*</span></label>
+        <input type="password" id="password" name="password"
+               placeholder="At least 8 characters" required minlength="8"
+               autocomplete="new-password">
+        <div class="field-error" data-error-for="password"></div>
+        <div class="pw-meter" id="pwMeter" style="display:none;">
+          <div class="pw-meter-track"><div class="pw-meter-bar" id="pwMeterBar"></div></div>
+          <div class="pw-meter-text" id="pwMeterText"></div>
+        </div>
+        <div class="hint">Must mix letters and numbers, no spaces.</div>
+      </div>
+
+      <div class="auth-field">
+        <label for="confirm_password">Confirm Password <span class="req">*</span></label>
+        <input type="password" id="confirm_password" name="confirm_password"
+               placeholder="Re-enter your password" required minlength="8"
+               autocomplete="new-password">
+        <div class="field-error" data-error-for="confirm_password"></div>
+      </div>
+
+      <button type="submit" class="auth-btn" id="registerBtn">Create Account</button>
+    </form>
+
+    <div class="auth-divider">Already registered</div>
+
+    <div class="auth-links">
+      <span class="muted">Have an account?</span>
+      <a href="{{ url_for('auth.login') }}">Sign in</a>
+    </div>
+
+    <div class="auth-note">
+      Accounts created here receive the <strong>Patient</strong> role.
+      Clinician and administrator access is granted by an administrator.
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/register.js') }}"></script>
+{% endblock %}
